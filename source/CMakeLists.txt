@@ -38,6 +38,7 @@ target_sources(${TARGET_NAME} PRIVATE
   soillib/model/path/path.cu
   soillib/model/spl/spl.cu
   soillib/op/cone.cu
+  soillib/op/fractal.cu
   soillib/op/normal.cu
   soillib/op/resize.cu
 )

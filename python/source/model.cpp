@@ -1,6 +1,7 @@
 #include <soillib/soillib.hpp>
 
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/vector.h>
 namespace nb = nanobind;
 
 #include <soillib/model/path/erosion.hpp>
@@ -11,6 +12,7 @@ namespace nb = nanobind;
 #include <soillib/model/grad/grad.hpp>
 #include <soillib/model/creep/creep.hpp>
 #include <soillib/op/cone.hpp>
+#include <soillib/op/fractal.hpp>
 #include <soillib/op/noise.hpp>
 #include <soillib/op/normal.hpp>
 #include <soillib/op/resize.hpp>
@@ -501,6 +503,45 @@ noise_t.def_rw("octaves", &soil::noise_param_t::octaves);
 noise_t.def_rw("frequency", &soil::noise_param_t::frequency);
 noise_t.def_rw("ext", &soil::noise_param_t::ext);
 module.def("noise", &soil::noise);
+
+// A spectrum arrives as a plain sequence of per-octave amplitudes, coarsest
+// first, so whatever composed it - a power law, a curve the user drew, a band
+// pass - hands over the same thing. Longer than the spectrum holds is an
+// error and not a truncation: silently dropping the fine octaves would show
+// up as a field that just looks wrong.
+module.def("noise_fractal", [](
+  const silt::shape shape,
+  const silt::vec2 period,
+  const std::vector<float> spectrum,
+  const float lacunarity,
+  const float warp,
+  const int seed
+){
+  if(spectrum.size() > (size_t)soil::spectrum_t::MAX)
+    throw std::invalid_argument("spectrum holds more octaves than "
+                                "soil::spectrum_t::MAX");
+
+  soil::spectrum_t held;
+  held.octaves = (int)spectrum.size();
+  for(size_t k = 0; k < spectrum.size(); ++k)
+    held.amplitude[k] = spectrum[k];
+
+  return silt::tensor(soil::noise_fractal(shape, period, held,
+                                          lacunarity, warp, seed));
+}, "shape"_a, "period"_a, "spectrum"_a, "lacunarity"_a = 2.0f,
+   "warp"_a = 0.0f, "seed"_a = 0);
+
+// The power law as a list, so a caller that only wants a hurst exponent does
+// not have to reimplement it to pass a spectrum.
+module.def("spectrum_power", [](
+  const int octaves,
+  const float hurst,
+  const float lacunarity
+){
+  const soil::spectrum_t spectrum = soil::spectrum_power(octaves, hurst, lacunarity);
+  return std::vector<float>(spectrum.amplitude,
+                            spectrum.amplitude + spectrum.octaves);
+}, "octaves"_a, "hurst"_a = 1.0f, "lacunarity"_a = 2.0f);
 
 /*
 module.def("flow", [](const silt::tensor& tensor, const soil::index& index){
