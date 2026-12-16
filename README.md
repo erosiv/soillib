@@ -56,7 +56,7 @@ Additionally, the introduction of "deducing this" in `C++23` as well as the conv
 Install through [pypi.org](https://pypi.org/project/soillib/) using `pip` (w. dependencies):
 
 ```bash
-pip install erosiv-silt soillib
+pip install silt-erosiv soillib
 ```
 
 Import into your python project:

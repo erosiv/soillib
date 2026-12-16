@@ -1,10 +1,18 @@
-cmake_minimum_required(VERSION 3.21.0)
+cmake_minimum_required(VERSION 3.24.0)
 
 #
 # Version
 #
 
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/VERSION" SOIL_VERSION LIMIT_COUNT 1)
+
+#
+# CUDA Architectures (use environment variable CUDAARCHS)
+#
+
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND NOT DEFINED ENV{CUDAARCHS})
+  set(CMAKE_CUDA_ARCHITECTURES native CACHE STRING "CUDA architectures to build for")
+endif()
 
 #
 # Project Configuration
@@ -19,7 +27,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(CUDAToolkit REQUIRED)
 set(CMAKE_CUDA_STANDARD 20)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_ARCHITECTURES 86 120)
 set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --expt-relaxed-constexpr --extended-lambda")
 
 #

@@ -13,19 +13,25 @@ soillib's own source tree, so they never enter this reference at all.
 I/O
 ---
 
-Image and mesh import/export, including floating-point TIFF and native
+Image import/export, including floating-point TIFF and native
 GeoTIFF with GDAL metadata extensions.
 
 .. doxygenfile:: tiff.hpp
 
 .. doxygenfile:: geotiff.hpp
 
-.. doxygenfile:: mesh.hpp
-
 Model
 -----
 
 The simulation models themselves, one subdirectory per family.
+
+Creep
+~~~~~
+
+Nonlinear hillslope creep: the divergence of a downhill sediment flux over
+the D8 links, with a critical-slope cutoff on the flux law.
+
+.. doxygenfile:: creep.hpp
 
 Filter
 ~~~~~~
@@ -55,14 +61,28 @@ Particle-based transport: erosion models, path integration and sampling.
 
 .. doxygenfile:: sample.hpp
 
+SPL
+~~~
+
+Detachment-limited stream-power-law incision, and its application to a
+height field.
+
+.. doxygenfile:: spl.hpp
+
 Operations
 ----------
 
 Standalone kernelized operations over tensors.
 
+.. doxygenfile:: cone.hpp
+
+.. doxygenfile:: fractal.hpp
+
 .. doxygenfile:: noise.hpp
 
 .. doxygenfile:: normal.hpp
+
+.. doxygenfile:: resize.hpp
 
 Utility
 -------
