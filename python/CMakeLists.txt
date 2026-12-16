@@ -82,6 +82,7 @@ nanobind_add_stub(
   OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/${MODULE_NAME}/${MODULE_NAME}.pyi
   PYTHON_PATH $<TARGET_FILE_DIR:${MODULE_NAME}>
   DEPENDS ${MODULE_NAME}
+)
 
 #
 # Installation (scikit-build-core)
